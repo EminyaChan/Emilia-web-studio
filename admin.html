@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>编辑网站 | Emilia Art Studio</title>
+<style>
+:root{color-scheme:light;--ink:#251d32;--muted:#64596f;--line:#ddd5e7;--violet:#54346e;--pale:#f2eaf8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#faf7fc;color:var(--ink);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main,header{max-width:1000px;margin:auto;padding:20px}header{border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--violet)}h1{font-size:clamp(28px,7vw,47px);letter-spacing:-.055em;line-height:1.1;margin:12px 0}h2{margin:0 0 6px;font-size:21px}p{color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3.7vw,30px);margin:16px 0}.login{max-width:460px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.image-grid{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:16px;margin-top:14px}.picture{width:100%;height:100px;object-fit:cover;border-radius:10px;background:var(--pale)}button,input,textarea,select{font:inherit;color:inherit}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfaff}textarea{min-height:84px;resize:vertical}.row{display:grid;gap:5px;margin-top:9px}.row span{font-weight:600}button{border:1px solid var(--line);background:white;border-radius:10px;cursor:pointer;padding:9px 14px;min-height:44px}button.primary{background:var(--violet);color:#fff;border-color:var(--violet);font-weight:700}button:disabled{opacity:.52;cursor:not-allowed}:focus-visible{outline:2px solid #735399;outline-offset:2px}.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.meta{font-size:13px;color:var(--muted)}#status[data-error=true]{color:#992747}.actions{position:sticky;bottom:0;padding:12px;background:#faf7fcef;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}dialog{max-width:min(480px,calc(100% - 30px));border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--ink)}dialog::backdrop{background:#261d3481}@media(max-width:600px){.grid{grid-template-columns:1fr}main,header{padding:15px}.image-grid{grid-template-columns:minmax(0,1fr) 95px}}
+.motion-panel details{padding:10px 0;border-top:1px solid var(--line);margin-top:16px}.motion-panel summary{cursor:pointer;font-weight:750}.motion-panel video{width:100%;max-height:340px;border-radius:12px;background:#201829}.motion-actions{margin-top:14px}.motion-actions [aria-pressed="true"]{background:var(--pale);border-color:var(--violet)}.motion-live{margin:13px 0;padding:12px;background:var(--pale);border-radius:10px;overflow:hidden}.motion-live strong,.motion-card{display:inline-block}.motion-card{background:#fff;padding:4px 9px;border-radius:8px}
+.motion-preview-gradient{display:block;background:linear-gradient(105deg,#262037 20%,#8051a9 48%,#ad4c92 57%,#262037 77%) 100% 0/340% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+<header><strong>✦ Emilia Art Studio</strong><a href="/" target="_blank" rel="noopener">打开预览 ↗</a></header>
+<main>
+ <h1>网站编辑后台</h1><p>自己换中英文案、图片和案例。保留视频和动效，只改预览站。</p>
+ <p id="status" role="status" aria-live="polite">正在连接…</p><button id="retry" hidden>重新连接</button>
+ <section class="panel login" id="login" hidden><h2>登录</h2><form id="loginForm"><label class="row"><span>编辑口令</span><input id="passcode" type="password" autocomplete="current-password" required></label><p><button class="primary" type="submit">登录后台</button></p></form></section>
+ <div id="studio" hidden>
+ <section class="panel"><h2>首页文字和主图</h2><div id="heroFields" class="grid"></div><div id="heroImage"></div></section>
+ <section class="panel"><h2>关于我和联系区</h2><div id="aboutFields" class="grid"></div></section>
+ <div id="motionStudio"></div><section class="panel"><h2>作品案例</h2><p>选择要编辑的作品。换封面不会删除其他案例图片。</p><div class="grid"><label class="row"><span>搜索</span><input id="search" type="search" placeholder="输入作品名"></label><label class="row"><span>选择案例</span><select id="select"></select></label></div><div id="caseFields"></div></section>
+ <div class="actions"><span id="dirty" class="meta"></span><div class="buttons"><button id="logout">退出</button><button id="save" class="primary">更新预览站</button></div></div>
+ </div>
+</main>
+<dialog id="publish" aria-labelledby="confirmTitle"><h2 id="confirmTitle">更新预览站？</h2><p>更新后，打开预览链接的人会看到这些修改。正式站不会改动。</p><form method="dialog" class="buttons"><button value="cancel">继续编辑</button><button class="primary" value="publish">确认更新</button></form></dialog>
+<script src="/motion-panel.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), clone=x=>structuredClone(x);
+ const make=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n};
+ let saved,draft,busy=false,uploads=0,slug='';
+ const dirty=()=>draft&&JSON.stringify(draft)!==JSON.stringify(saved);
+ function note(s,bad=false){$('status').textContent=s;$('status').dataset.error=bad}
+ function sync(){$('save').disabled=busy||uploads>0||!dirty();$('logout').disabled=busy||uploads>0;$('loginForm').querySelector('button').disabled=busy;$('dirty').textContent=dirty()?'有未保存的修改':'没有未保存的修改'}
+ async function api(action,method='GET',body){
+  const response=await fetch('/api/editor?action='+action,{method,cache:'no-store',credentials:'same-origin',...(method==='GET'?{}:{headers:{'content-type':'application/json'},body:JSON.stringify(body??{})})});
+  const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error||'请求失败'),{status:response.status});return data;
+ }
+ const set=x=>{saved=clone(x);saved.motion??={};draft=clone(saved)};
+ function view(auth){$('login').hidden=auth;$('studio').hidden=!auth;if(auth)render();sync()}
+ async function boot(){
+  try{const x=await api('state');$('retry').hidden=true;if(x.authenticated&&!dirty())set(x.content);view(x.authenticated);note('')}
+  catch{note('后台暂时连不上，请重试。',true);$('retry').hidden=false}
+ }
+ function field(label,v,fn,multi=false){
+  const wrap=make('label','row'), caption=make('span'), control=make(multi?'textarea':'input');
+  caption.textContent=label;control.value=v??'';control.maxLength=multi?1800:240;
+  control.addEventListener('input',()=>{fn(control.value);sync()});wrap.append(caption,control);return {wrap,control}
+ }
+ function safe(v){return typeof v==='string'&&(/^(https:\/\/[^/]+|\/(?!\/))/.test(v))&&!/[\\\s]/.test(v)}
+ function imageField(label,v,fn){
+  const grid=make('div','image-grid'),left=make('div'),im=make('img','picture'),pick=make('input'),btn=make('button'),format=make('p','meta');
+  im.alt=label+'预览';im.referrerPolicy='no-referrer';
+  function update(u){if(safe(u)){im.src=u;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}}
+  const {wrap,control}=field(label+'链接',v,u=>{fn(u);update(u)});control.maxLength=1800;update(v);
+  pick.type='file';pick.hidden=true;pick.accept='image/jpeg,image/png,image/webp,image/gif';btn.textContent='上传图片';
+  format.textContent='JPEG、PNG、WebP 或 GIF，最大 2.5 MiB';
+  btn.onclick=()=>pick.click();pick.onchange=async()=>{
+   const file=pick.files[0];pick.value='';if(!file)return;
+   if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>2621440){note('请选 2.5 MiB 以内的图片。',true);return}
+   uploads++;btn.disabled=true;btn.textContent='上传中…';sync();
+   try{
+    const data=await new Promise((yes,no)=>{const r=new FileReader();r.onload=()=>yes(r.result);r.onerror=no;r.readAsDataURL(file)});
+    const r=await api('upload','POST',{data});control.value=r.url;fn(r.url);update(r.url);note('图片已上传，确认更新后生效。')
+   }catch(e){if(e.status===401)view(false);note('上传没完成，修改仍保留。请重试。',true)}
+   finally{uploads--;btn.disabled=false;btn.textContent='上传图片';sync()}
+  };
+  left.append(wrap,btn,pick,format);grid.append(left,im);return grid;
+ }
+ const defs=[
+ ['heroTitleEn','精选作品标题 · 英文'],['heroTitleZh','精选作品标题 · 中文'],
+ ['heroTextEn','首屏简介 · 英文',1],['heroTextZh','首屏简介 · 中文',1],
+ ['aboutTitleEn','关于我标题 · 英文'],['aboutTitleZh','关于我标题 · 中文'],
+ ['aboutTextEn','关于我简介 · 英文',1],['aboutTextZh','关于我简介 · 中文',1],
+ ['contactTitleEn','联系标题 · 英文'],['contactTitleZh','联系标题 · 中文']
+ ];
+ function showCase(){
+  const c=draft.cases[slug], out=$('caseFields');out.replaceChildren();if(!c)return;
+  const grid=make('div','grid');
+  for(const [k,label,multi] of [['title','英文标题'],['zh','中文标题'],['enText','英文介绍',1],['zhText','中文介绍',1]])grid.append(field(label,c[k],v=>c[k]=v,multi).wrap);
+  out.append(grid,imageField('案例封面',c.media[0],v=>c.media[0]=v));
+ }
+ function search(){
+  const q=$('search').value.toLowerCase(), list=Object.entries(draft.cases).filter(([k,c])=>[k,c.title,c.zh].some(x=>x.toLowerCase().includes(q)));
+  if(!list.some(([k])=>k===slug))slug=list[0]?.[0]??'';
+  $('select').replaceChildren(...list.map(([k,c])=>new Option(c.zh||c.title,k)));$('select').value=slug;showCase()
+ }
+ function render(){
+  window.mountEmiliaMotion?.($('motionStudio'),draft.motion,sync,api,delta=>{uploads+=delta;sync()});
+  $('heroFields').replaceChildren();$('aboutFields').replaceChildren();
+  defs.forEach(([k,label,multi],i)=>$(i<4?'heroFields':'aboutFields').append(field(label,draft.fields[k],v=>draft.fields[k]=v,multi).wrap));
+  $('heroImage').replaceChildren(imageField('首屏图片',draft.fields.heroImage,v=>draft.fields.heroImage=v));search()
+ }
+ $('search').oninput=search;$('select').onchange=()=>{slug=$('select').value;showCase()};$('retry').onclick=boot;
+ $('loginForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;busy=true;sync();
+  try{await api('login','POST',{password:$('passcode').value});$('passcode').value='';await boot()}
+  catch(e){note(e.status===401?'口令不正确。':'暂时不能登录，请重试。',true)}
+  finally{busy=false;sync()}
+ };
+ $('logout').onclick=async()=>{if(dirty()&&!confirm('有未保存的修改，确定退出？'))return;try{await api('logout','POST');draft=null;saved=null;view(false);note('已退出。')}catch{note('退出未完成，请再试一次。',true)}};
+ $('save').onclick=()=>{$('publish').returnValue='cancel';$('publish').showModal()};
+ $('publish').onclose=async()=>{
+  if($('publish').returnValue!=='publish'||busy)return;
+  busy=true;sync();const payload=clone(draft);
+  try{const r=await api('state','PUT',payload);saved=clone(r.content||payload);localStorage.setItem('emilia-preview-content-v',String(Date.now()));note('预览站已更新。')}
+  catch(e){if(e.status===401)view(false);note(e.status===422?'请检查文字和图片链接再保存。':'没有更新，修改仍保留。请重试。',true)}
+  finally{busy=false;sync()}
+ };
+ addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+ boot();
+})();
+</script></html>
