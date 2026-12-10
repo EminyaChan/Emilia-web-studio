@@ -10,11 +10,28 @@
 <meta property="og:image" content="/assets/emilia-about-portrait.webp">
 <meta name="twitter:card" content="summary_large_image">
 <style id="studio-optimization">
-/* Pricing readability: darker small text, price on one line, no faded cards on anchor jump */
+/* Pricing readability: darker small text, price on one line */
 .inline-pricing .plan .micro,.inline-pricing .plan p,.inline-pricing .notice,.inline-pricing .price small{color:#4a4450!important}
 .inline-pricing .plan li{color:#33303a!important}
 .inline-pricing .price{white-space:nowrap}
-.inline-pricing .plan,.inline-pricing .one-time-group{opacity:1!important}
+/* Pricing motion: staggered rise-in when the section scrolls into view */
+.inline-pricing .plans .plan,.inline-pricing .one-time-group{opacity:0;transform:translateY(16px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+@keyframes pricing-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.inline-pricing .pricing-in-view .plans .plan,.inline-pricing .pricing-in-view .one-time-group{animation:pricing-rise .55s cubic-bezier(.22,1,.36,1) both}
+.inline-pricing .pricing-in-view .plans .plan:nth-child(2),.inline-pricing .pricing-in-view .one-time-group:nth-child(2){animation-delay:.1s}
+.inline-pricing .pricing-in-view .plans .plan:nth-child(3),.inline-pricing .pricing-in-view .one-time-group:nth-child(3){animation-delay:.2s}
+.inline-pricing .plans .plan[data-risen],.inline-pricing .one-time-group[data-risen]{animation:none;opacity:1;transform:none}
+/* Pricing motion: hover lift */
+.inline-pricing .plans .plan[data-risen]:hover,.inline-pricing .one-time-group[data-risen]:hover{transform:translateY(-4px);box-shadow:0 18px 40px #1f243029}
+/* Pricing motion: price number pops when switching tabs */
+@keyframes price-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.inline-pricing .price-flip{animation:price-pop .35s ease}
+/* Featured plan: inverted dark card, like the highlighted middle card */
+.inline-pricing .featured-plan{background:#1f2430!important;color:#f1ecea!important;border-color:#1f2430!important}
+.inline-pricing .featured-plan h3,.inline-pricing .featured-plan .price{color:#fff!important}
+.inline-pricing .featured-plan p,.inline-pricing .featured-plan li,.inline-pricing .featured-plan .micro,.inline-pricing .featured-plan .price small{color:#cfc9d4!important}
+.inline-pricing .featured-plan .cta{background:#f1ecea!important;color:#1f2430!important}
+@media(prefers-reduced-motion:reduce){.inline-pricing .plans .plan,.inline-pricing .one-time-group{opacity:1;transform:none;animation:none}}
 /* Hero label spacing around the middle dot */
 .hero-label span{margin:0 .35em}
 /* Contact icons: show a visible text label next to each icon */
@@ -1237,6 +1254,23 @@ document.querySelectorAll('[data-pricing-tab-link]').forEach(a=>a.addEventListen
  const tab=document.querySelector('#price-tab-'+a.dataset.pricingTabLink);
  if(tab)tab.click();
  document.querySelector('#studio-pricing').scrollIntoView({behavior:reduce.matches?'auto':'smooth'});
+}));
+/* Pricing motion: staggered rise-in when the section scrolls into view */
+const pricingSection=document.querySelector('#services');
+const pricingCards=()=>[...pricingSection.querySelectorAll('.plans .plan,.one-time-group')];
+if(pricingSection){
+ const markRisen=el=>el.setAttribute('data-risen','');
+ pricingSection.addEventListener('animationend',e=>{if(e.target.classList.contains('plan')||e.target.classList.contains('one-time-group'))markRisen(e.target)});
+ if('IntersectionObserver' in window&&!reduce.matches){
+  const pricingObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){pricingSection.classList.add('pricing-in-view');pricingObserver.disconnect();}})},{threshold:.15});
+  pricingObserver.observe(pricingSection);
+ }else{pricingSection.classList.add('pricing-in-view');pricingCards().forEach(markRisen);}
+}
+/* Pricing motion: price number pops when switching tabs */
+document.querySelectorAll('[data-pricing-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+ const panel=document.querySelector('#'+tab.getAttribute('aria-controls'));
+ if(!panel)return;
+ panel.querySelectorAll('.price,.one-time-rows strong').forEach(el=>{el.classList.remove('price-flip');void el.offsetWidth;el.classList.add('price-flip');});
 }));
 for(const a of all('a[href^="#"]'))a.addEventListener('click',event=>{
  if(reduce.matches)return;
