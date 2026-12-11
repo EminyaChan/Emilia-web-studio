@@ -1262,8 +1262,12 @@ if(pricingSection){
  const markRisen=el=>el.setAttribute('data-risen','');
  pricingSection.addEventListener('animationend',e=>{if(e.target.classList.contains('plan')||e.target.classList.contains('one-time-group'))markRisen(e.target)});
  if('IntersectionObserver' in window&&!reduce.matches){
-  const pricingObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){pricingSection.classList.add('pricing-in-view');pricingObserver.disconnect();}})},{threshold:.15});
-  pricingObserver.observe(pricingSection);
+  const revealPricing=()=>{pricingSection.classList.add('pricing-in-view');};
+  const pricingObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){revealPricing();pricingObserver.disconnect();}})},{threshold:0,rootMargin:'0px 0px -10% 0px'});
+  pricingObserver.observe(document.querySelector('#studio-pricing')||pricingSection);
+  /* Safety net: never leave the price list invisible */
+  setTimeout(()=>{if(!pricingSection.classList.contains('pricing-in-view')){const r=pricingSection.getBoundingClientRect();if(r.top<innerHeight)revealPricing();}},2500);
+  addEventListener('scroll',()=>{if(!pricingSection.classList.contains('pricing-in-view')){const r=(document.querySelector('#studio-pricing')||pricingSection).getBoundingClientRect();if(r.top<innerHeight)revealPricing();}},{passive:true});
  }else{pricingSection.classList.add('pricing-in-view');pricingCards().forEach(markRisen);}
 }
 /* Pricing motion: price number pops when switching tabs */
