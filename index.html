@@ -15,11 +15,12 @@
 .inline-pricing .plan li{color:#33303a!important}
 .inline-pricing .price{white-space:nowrap}
 /* Pricing motion: staggered rise-in when the section scrolls into view */
-.inline-pricing .plans .plan,.inline-pricing .one-time-group{opacity:0;transform:translateY(16px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.inline-pricing .plans .plan,.inline-pricing .one-time-group{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.inline-pricing.pricing-anim .plans .plan,.inline-pricing.pricing-anim .one-time-group{opacity:0;transform:translateY(16px)}
 @keyframes pricing-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.inline-pricing .pricing-in-view .plans .plan,.inline-pricing .pricing-in-view .one-time-group{animation:pricing-rise .55s cubic-bezier(.22,1,.36,1) both}
-.inline-pricing .pricing-in-view .plans .plan:nth-child(2),.inline-pricing .pricing-in-view .one-time-group:nth-child(2){animation-delay:.1s}
-.inline-pricing .pricing-in-view .plans .plan:nth-child(3),.inline-pricing .pricing-in-view .one-time-group:nth-child(3){animation-delay:.2s}
+.inline-pricing.pricing-in-view .plans .plan,.inline-pricing.pricing-in-view .one-time-group{animation:pricing-rise .55s cubic-bezier(.22,1,.36,1) both}
+.inline-pricing.pricing-in-view .plans .plan:nth-child(2),.inline-pricing.pricing-in-view .one-time-group:nth-child(2){animation-delay:.1s}
+.inline-pricing.pricing-in-view .plans .plan:nth-child(3),.inline-pricing.pricing-in-view .one-time-group:nth-child(3){animation-delay:.2s}
 .inline-pricing .plans .plan[data-risen],.inline-pricing .one-time-group[data-risen]{animation:none;opacity:1;transform:none}
 /* Pricing motion: hover lift */
 .inline-pricing .plans .plan[data-risen]:hover,.inline-pricing .one-time-group[data-risen]:hover{transform:translateY(-4px);box-shadow:0 18px 40px #1f243029}
@@ -1262,7 +1263,9 @@ if(pricingSection){
  const markRisen=el=>el.setAttribute('data-risen','');
  pricingSection.addEventListener('animationend',e=>{if(e.target.classList.contains('plan')||e.target.classList.contains('one-time-group'))markRisen(e.target)});
  if('IntersectionObserver' in window&&!reduce.matches){
-  const revealPricing=()=>{pricingSection.classList.add('pricing-in-view');};
+  const revealPricing=()=>{pricingSection.classList.add('pricing-in-view');setTimeout(()=>pricingCards().forEach(markRisen),900);};
+  const pricingTabs=document.querySelector('#studio-pricing');
+  if(!pricingTabs||pricingTabs.getBoundingClientRect().top>innerHeight*.85)pricingSection.classList.add('pricing-anim');else revealPricing();
   const pricingObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){revealPricing();pricingObserver.disconnect();}})},{threshold:0,rootMargin:'0px 0px -10% 0px'});
   pricingObserver.observe(document.querySelector('#studio-pricing')||pricingSection);
   /* Safety net: never leave the price list invisible */
