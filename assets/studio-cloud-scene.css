@@ -1,0 +1,72 @@
+/* The reference's blue/pink drift stays in the background; the examples keep their real colors. */
+#manifesto{height:215vh;background:#eef4fd;color:#17233b}
+.cloud-scene{position:sticky;top:0;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:#eef4fd;--tool-shift:0px;--cloud-shift:0px}
+.cloud-gradient,.cloud-aura,.cloud-set{position:absolute;inset:0;pointer-events:none}
+.cloud-gradient{inset:-13%;background:#e7effa url("studio-cloud-gradient.webp") center center /cover no-repeat;animation:cloud-drift 21s ease-in-out infinite alternate}
+.cloud-aura{background:radial-gradient(ellipse 82% 58% at 50% 54%,#fff2,transparent 71%),linear-gradient(180deg,#d7e5fb2e,#dce5fa00 69%,#edf4fcc4);mix-blend-mode:normal}
+.cloud-set{z-index:1}
+.cloud-object{position:absolute;overflow:visible;display:block;filter:drop-shadow(0 14px 20px rgba(73,88,148,.17));will-change:transform}
+.cloud-top,.cloud-upper,.cloud-side,.cloud-bottom,.cloud-foreground{aspect-ratio:330/157;height:auto}
+.cloud-top{width:58%;top:-16%;left:-13%;opacity:.94;transform:translateY(calc(var(--cloud-shift)*-.35));animation:cloud-carry 15s ease-in-out infinite alternate}
+.cloud-upper{width:51%;right:-16%;top:-10%;opacity:.87;transform:translateY(calc(var(--cloud-shift)*-.46));animation:cloud-carry 19s ease-in-out -6s infinite alternate}
+.cloud-side{width:39%;top:43%;left:-26%;opacity:.84;animation:cloud-carry 15s ease-in-out -4s infinite alternate}
+.cloud-bottom{width:61%;bottom:-17%;left:-8%;opacity:.91;transform:translateY(calc(var(--cloud-shift)*.62));animation:cloud-carry 19s ease-in-out -8s infinite alternate}
+.cloud-foreground{width:66%;right:-17%;bottom:-18%;opacity:.97;filter:blur(3px) drop-shadow(0 10px 24px #778bb54a);transform:translateY(calc(var(--cloud-shift)*.88));animation:cloud-carry 17s ease-in-out -5s infinite alternate}
+.cloud-palette{width:clamp(136px,21vw,357px);height:auto;aspect-ratio:260/205;left:4%;top:42%;--spin:-13deg;--rx:-.48}
+.cloud-brush{width:clamp(46px,6vw,95px);height:auto;aspect-ratio:76/246;right:13%;top:20%;--spin:27deg;--rx:-.66}
+.cloud-swatch{width:clamp(84px,11vw,175px);height:auto;aspect-ratio:138/105;right:11%;bottom:15%;--spin:11deg;--rx:.42}
+.cloud-palette,.cloud-brush,.cloud-swatch{transform:translateY(calc(var(--tool-shift)*var(--rx))) rotate(var(--spin));animation:studio-tools 7.5s ease-in-out infinite alternate;filter:drop-shadow(5px 19px 19px #4d3f7d48)}
+.cloud-brush{animation-delay:-3s}.cloud-swatch{animation-delay:-5s}
+.cloud-spark{position:absolute;color:#fff8ff;text-shadow:0 0 18px #fdf3fd;font-size:clamp(19px,3vw,40px);animation:cloud-shimmer 6s ease-in-out infinite alternate}
+.spark-a{left:22%;top:28%}.spark-b{right:22%;top:64%;animation-delay:-3s}.spark-c{left:31%;bottom:23%;animation-delay:-2s}
+.cloud-brand{position:relative;z-index:2;width:min(58vw,780px);text-align:center;color:#263753;display:flex;flex-direction:column;align-items:center}
+.cloud-kicker{font-size:12px;letter-spacing:.23em;font-weight:750;padding:8px 14px;border:1px solid #7386a955;border-radius:999px;background:#f9fbff8a;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.cloud-brand h2{width:100%;margin:2px 0 -2px}
+.cloud-wordmark{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 14px 13px #8f578665)}
+.cloud-letter{font:900 118px "Arial Rounded MT Bold","Trebuchet MS",Inter,system-ui,sans-serif;text-anchor:middle;stroke:#f9d1e8;stroke-width:7;stroke-linejoin:round;paint-order:stroke fill;fill:url(#cloud-chrome)}
+.cloud-letter-shadow{fill:#a65b92;stroke:#b076a8;stroke-width:9;opacity:.86}
+.cloud-line{font-size:clamp(15px,1.8vw,22px);font-weight:660;padding:0 10px;text-shadow:0 1px 12px #fffffff5}
+.cloud-entered .cloud-letter{animation:letters-up .83s cubic-bezier(.2,.7,.26,1.12) both;animation-delay:calc(100ms + var(--i)*87ms)}
+@keyframes cloud-drift{from{transform:translate3d(-4%,-3%,0) scale(1.04) rotate(-3deg)}to{transform:translate3d(4%,3%,0) scale(1.21) rotate(4deg)}}
+@keyframes cloud-carry{to{translate:4.2vw -22px}}
+@keyframes studio-tools{from{translate:-4px -10px;rotate:-4deg}to{translate:7px 14px;rotate:4deg}}
+@keyframes cloud-shimmer{from{opacity:.41;scale:.85}to{opacity:.92;scale:1.13}}
+@keyframes letters-up{from{opacity:0;transform:translateY(65px) rotate(-5deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
+body:not(.pricing) .content{
+ background:linear-gradient(180deg,#eef4fd,transparent 290px),
+ radial-gradient(ellipse min(92vw,940px) 600px at 100% 5%,#dce7fa,transparent 88%),
+ radial-gradient(ellipse min(86vw,900px) 600px at 0 19%,#f5e3f1,transparent 92%),
+ radial-gradient(ellipse min(72vw,955px) 720px at 99% 51%,#dfe9fb,transparent 93%),
+ radial-gradient(ellipse min(70vw,1000px) 590px at 0 85%,#f3e1ee,transparent 94%),#f9faff
+}
+body:not(.pricing)>footer{background:linear-gradient(105deg,#e8effb,#f6ebf4);border-top-color:#9483a644}
+.content .project-head>div:first-child{padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.mono-nav{--glass-rim:#56749c40;--glass-top:#f7fbffc7;--glass-bottom:#e3ecfac4;--glass-menu-top:#faf6ffe8;--glass-menu-bottom:#e2eafaec}
+@media(max-width:819px){
+ #manifesto{height:170vh}
+ .cloud-brand{width:77vw}
+ .cloud-top{width:92%;left:-25%;top:-6%}
+ .cloud-upper{width:76%;right:-34%;top:2%}
+ .cloud-bottom{width:96%;left:-27%;bottom:-4%}
+ .cloud-foreground{width:104%;right:-35%;bottom:-1%}
+ .cloud-palette{top:24%;left:1%;width:36vw}
+ .cloud-brush{right:13%;top:19%;width:12vw}
+ .cloud-swatch{bottom:21%;right:13%;width:26vw}
+ .cloud-gradient{background-position:54% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+ #manifesto{height:auto}
+ .cloud-scene{position:relative;min-height:min(85svh,760px)}
+ .cloud-gradient,.cloud-object,.cloud-spark,.cloud-entered .cloud-letter{animation:none!important}
+}
+.cloud-entered .cloud-palette{animation:studio-tools 7.5s ease-in-out infinite alternate,tool-appear .85s .42s cubic-bezier(.21,.68,.32,1) both}
+.cloud-entered .cloud-brush{animation:studio-tools 8.5s ease-in-out -3s infinite alternate,tool-appear .82s .58s cubic-bezier(.21,.68,.32,1) both}
+.cloud-entered .cloud-swatch{animation:studio-tools 7.5s ease-in-out -5s infinite alternate,tool-appear .84s .78s cubic-bezier(.21,.68,.32,1) both}
+@keyframes tool-appear{from{opacity:0;scale:.64}to{opacity:1;scale:1}}
+
+/* Use the supplied background as-is. Never crop, pan, tint or zoom it. */
+#manifesto{height:auto;background:#f9fafc}
+#manifesto .cloud-scene{position:relative;isolation:isolate;min-height:0;height:min(100svh,clamp(330px,56.25vw,675px));background:#f9fafc}
+#manifesto .cloud-gradient{inset:0;display:grid;place-items:center;background:none;animation:none;transform:none}
+#manifesto .cloud-gradient img{display:block;width:min(100%,1200px);height:auto;max-height:100%;object-fit:contain;object-position:center;filter:none;transform:none}
+#manifesto .cloud-set{display:none}
